@@ -68,8 +68,8 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </script>
 <script>
 'use strict';
-const VER='1.0.1';
-const LOG=[['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const VER='1.0.2';
+const LOG=[['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
 const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
 const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
 const $=s=>document.querySelector(s);
@@ -137,7 +137,6 @@ function list(){
     out.push(h('button',{class:'gh','aria-expanded':String(!!open),onclick:()=>{S.collapsed[id]=!S.collapsed[id];render()}},(open?'▼ ':'▶ ')+name));
     if(open)ps.forEach(p=>out.push(h('div',{class:'row'},
       h('button',{class:'bt t',onclick:()=>copy(p)},p.title),
-      h('button',{class:'bt s',onclick:()=>go('detail',p.id),'aria-label':p.title+'の詳細'},'詳細'),
       h('button',{class:'bt s',onclick:()=>go('form',p.id),'aria-label':p.title+'を編集'},'編集'),
       h('button',{class:'bt s dn',onclick:()=>delPrompt(p),'aria-label':p.title+'を削除'},'削除'))));
   }
@@ -184,14 +183,6 @@ V.form=()=>{
     h('label',{class:'lbl',for:'f-b'},'本文 *'),ta,err,
     h('div',{class:'br'},h('button',{class:'bt pri',onclick:save},'登録'),h('button',{class:'bt',onclick:back},'キャンセル'))]}
 };
-V.detail=()=>{
-  const p=S.prompts.find(x=>x.id===cur().p);if(!p){return{head:'詳細',node:h('p',{class:'note'},'プロンプトが見つかりません。')}}
-  const f=(l,v)=>[h('span',{class:'lbl'},l),v];
-  return{head:'プロンプトの詳細',node:[
-    f('タイトル',h('div',{class:'dd'},p.title)),f('カテゴリー',h('div',{},catName(cid(p)))),
-    f('タグ',h('div',{},p.tags.length?p.tags.join(', '):'（なし）')),f('本文',h('div',{class:'dd'},p.body)),
-    h('div',{class:'br'},h('button',{class:'bt pri',onclick:()=>copy(p)},'コピー'),h('button',{class:'bt',onclick:()=>go('form',p.id)},'編集'),h('button',{class:'bt dn',onclick:()=>delPrompt(p)},'削除'))]}
-};
 V.cats=()=>{
   const box=h('div',{class:'list'});
   const dup=(n,id)=>S.cats.some(c=>c.name===n&&c.id!==id);
@@ -217,7 +208,7 @@ V.howto=()=>({head:'アプリの使い方',node:[
   h('h3',{class:'k'},'登録する'),h('p',{},'メイン画面の「＋ 新規登録」から、タイトル・本文・カテゴリーを入力して登録します。タグは任意です。'),
   h('h3',{class:'k'},'コピーする'),h('p',{},'メイン画面でプロンプトのタイトルをタップすると、本文がコピーされます。そのままAIサービスに貼り付けてください。'),
   h('h3',{class:'k'},'探す'),h('p',{},'検索欄にタイトル・本文・カテゴリー・タグの一部を入力すると絞り込めます。'),
-  h('h3',{class:'k'},'整える'),h('p',{},'「詳細」で内容の確認、「編集」で変更、「削除」で削除ができます。カテゴリーは「カテゴリー管理」で変更できます。'),
+  h('h3',{class:'k'},'整える'),h('p',{},'「編集」で内容の確認・変更、「削除」で削除ができます。カテゴリーは「カテゴリー管理」で変更できます。'),
   h('h3',{class:'k'},'バックアップ'),h('p',{},'設定の「バックアップ・復元」でJSONファイルに保存できます。機種変更やデータ消去に備えて定期的に保存してください。')]});
 V.install=()=>({head:'アプリのインストール方法',node:[
   h('h3',{},'iPhone（Safari）'),h('ol',{},['SafariでPromptStockを開く。','画面下部の「共有」ボタンをタップ。','「ホーム画面に追加」をタップ。','右上の「追加」をタップ。'].map(t=>h('li',{},t))),
