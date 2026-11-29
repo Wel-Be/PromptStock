@@ -21,8 +21,8 @@ html,body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font-
 .tb span{display:flex;align-items:center;gap:6px}
 .tb i{width:14px;height:14px;background:#1fb5a5;border:2px solid #fff;display:inline-block}
 .x{width:32px;height:32px;padding:0;font-weight:700}
-.sh .in{flex:1;min-width:0;font-weight:400}
-.sh{gap:8px;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--face);border-bottom:2px solid var(--lo);font-weight:700;min-height:52px}
+.sh .in{flex:1 1 150px;min-width:140px;font-weight:400}
+.sh{gap:8px;flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--face);border-bottom:2px solid var(--lo);font-weight:700;min-height:52px}
 #body{padding:10px;flex:1}
 .bt,.in{font:inherit;color:var(--ink)}
 .bt{background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);min-height:44px;padding:4px 12px;cursor:pointer;text-align:center}
@@ -73,8 +73,8 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </script>
 <script>
 'use strict';
-const VER='1.0.5';
-const LOG=[['1.0.5','メイン画面の「カテゴリー管理」ボタンを削除（設定画面から利用）'],['1.0.4','検索欄をバージョン表示と設定ボタンの間に移動'],['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const VER='1.0.6';
+const LOG=[['1.0.6','「＋プロンプトを登録」ボタンを上部に移動し、下部の「新規登録」ボタンを削除'],['1.0.5','メイン画面の「カテゴリー管理」ボタンを削除（設定画面から利用）'],['1.0.4','検索欄をバージョン表示と設定ボタンの間に移動'],['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
 const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
 const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
 const $=s=>document.querySelector(s);
@@ -133,9 +133,8 @@ V.main=()=>{
   const box=h('div');
   const draw=()=>{S.q=q.value;box.replaceChildren(...list())};
   q.addEventListener('input',draw);draw();
-  return{head:[h('span',{style:'flex:none'},'Ver.'+VER),q,h('button',{class:'bt s',style:'flex:none',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
+  return{head:[h('span',{style:'flex:none'},'Ver.'+VER),h('button',{class:'bt pri',style:'flex:none;padding:4px 10px;font-size:15px',onclick:()=>go('form')},'＋プロンプトを登録'),q,h('button',{class:'bt s',style:'flex:none',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
     node:[box,
-      h('div',{class:'br'},h('button',{class:'bt pri',onclick:()=>go('form')},'＋ 新規登録')),
       h('p',{class:'note'},'データはこの端末のブラウザ内に保存されます。ブラウザのデータ消去や端末の故障で失われることがあるため、定期的にバックアップ（設定→バックアップ・復元）をおすすめします。'),
       h('p',{class:'ft'},h('a',{href:OFUSE_URL,target:'_blank',rel:'noopener'},'改善のアイディア・応援はこちら'))]}
 };
@@ -152,7 +151,7 @@ function list(){
       h('button',{class:'bt s',onclick:()=>go('form',p.id),'aria-label':p.title+'を編集'},'編集'),
       h('button',{class:'bt s dn',onclick:()=>delPrompt(p),'aria-label':p.title+'を削除'},'削除'))));
   }
-  if(!out.length)out.push(h('p',{class:'note'},S.prompts.length?'該当するプロンプトはありません':'まだプロンプトがありません。「＋ 新規登録」から追加できます。'));
+  if(!out.length)out.push(h('p',{class:'note'},S.prompts.length?'該当するプロンプトはありません':'まだプロンプトがありません。「＋プロンプトを登録」から追加できます。'));
   return out;
 }
 async function delPrompt(p){
@@ -217,7 +216,7 @@ V.settings=()=>{
     h('p',{class:'ft'},'Ver.'+VER)]}
 };
 V.howto=()=>({head:'アプリの使い方',node:[
-  h('h3',{class:'k'},'登録する'),h('p',{},'メイン画面の「＋ 新規登録」から、タイトル・本文・カテゴリーを入力して登録します。タグは任意です。'),
+  h('h3',{class:'k'},'登録する'),h('p',{},'メイン画面の「＋プロンプトを登録」から、タイトル・本文・カテゴリーを入力して登録します。タグは任意です。'),
   h('h3',{class:'k'},'コピーする'),h('p',{},'メイン画面でプロンプトのタイトルをタップすると、本文がコピーされます。そのままAIサービスに貼り付けてください。'),
   h('h3',{class:'k'},'探す'),h('p',{},'検索欄にタイトル・本文・カテゴリー・タグの一部を入力すると絞り込めます。'),
   h('h3',{class:'k'},'整える'),h('p',{},'「編集」で内容の確認・変更、「削除」で削除ができます。カテゴリーは「カテゴリー管理」で変更できます。'),
