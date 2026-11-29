@@ -68,9 +68,9 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </script>
 <script>
 'use strict';
-const VER='1.0.0';
-const LOG=[['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
-const OFUSE_URL='https://ofuse.me/f3a8ad6a'; // TODO: OFUSEのURLに差し替え
+const VER='1.0.1';
+const LOG=[['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
 const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
 const $=s=>document.querySelector(s);
 const S={cats:[],prompts:[],q:'',collapsed:{},stack:[{v:'main'}]};
@@ -278,10 +278,10 @@ async function restore(file,st){
 /* ---- render ---- */
 function render(){
   const c=cur(),r=V[c.v]();
-  const sh=$('#sh');sh.replaceChildren(...[].concat(r.head).map(x=>x.nodeType?x:document.createTextNode(x)));
+  const sh=$('#sh');sh.replaceChildren(...[].concat(r.head).flat(3).map(x=>x.nodeType?x:document.createTextNode(x)));
   $('#x').style.visibility=S.stack.length>1?'visible':'hidden';
   const keep=c.v==='main'&&document.activeElement&&document.activeElement.type==='search';
-  $('#body').replaceChildren(...[].concat(r.node));
+  $('#body').replaceChildren(...[].concat(r.node).flat(3));
   if(keep){const q=$('#body input');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   else window.scrollTo(0,0);
 }
