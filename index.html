@@ -20,6 +20,7 @@ html,body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font-
 .tb{background:var(--tb);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top,0))}
 .tb span{display:flex;align-items:center;gap:6px}
 .tb i{width:14px;height:14px;background:#1fb5a5;border:2px solid #fff;display:inline-block}
+.tb #ver{margin-left:auto;font-weight:400;font-size:14px}
 .x{width:32px;height:32px;padding:0;font-weight:700}
 .sh .in{flex:1 1 150px;min-width:140px;font-weight:400}
 .sh{gap:8px;flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--face);border-bottom:2px solid var(--lo);font-weight:700;min-height:52px}
@@ -61,7 +62,7 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </head>
 <body>
 <div class="win" id="app">
-  <div class="tb"><span><i></i>PromptStock</span><button class="bt x" id="x" aria-label="戻る">✕</button></div>
+  <div class="tb"><span><i></i>PromptStock</span><span id="ver"></span><button class="bt x" id="x" aria-label="戻る">✕</button></div>
   <div class="sh" id="sh"></div>
   <div id="body"></div>
 </div>
@@ -73,8 +74,8 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </script>
 <script>
 'use strict';
-const VER='1.0.6';
-const LOG=[['1.0.6','「＋プロンプトを登録」ボタンを上部に移動し、下部の「新規登録」ボタンを削除'],['1.0.5','メイン画面の「カテゴリー管理」ボタンを削除（設定画面から利用）'],['1.0.4','検索欄をバージョン表示と設定ボタンの間に移動'],['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const VER='1.0.7';
+const LOG=[['1.0.7','バージョン表示をタイトルバーの右端に移動'],['1.0.6','「＋プロンプトを登録」ボタンを上部に移動し、下部の「新規登録」ボタンを削除'],['1.0.5','メイン画面の「カテゴリー管理」ボタンを削除（設定画面から利用）'],['1.0.4','検索欄をバージョン表示と設定ボタンの間に移動'],['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
 const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
 const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
 const $=s=>document.querySelector(s);
@@ -133,7 +134,7 @@ V.main=()=>{
   const box=h('div');
   const draw=()=>{S.q=q.value;box.replaceChildren(...list())};
   q.addEventListener('input',draw);draw();
-  return{head:[h('span',{style:'flex:none'},'Ver.'+VER),h('button',{class:'bt pri',style:'flex:none;padding:4px 10px;font-size:15px',onclick:()=>go('form')},'＋プロンプトを登録'),q,h('button',{class:'bt s',style:'flex:none',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
+  return{head:[h('button',{class:'bt pri',style:'flex:none;padding:4px 10px;font-size:15px',onclick:()=>go('form')},'＋プロンプトを登録'),q,h('button',{class:'bt s',style:'flex:none',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
     node:[box,
       h('p',{class:'note'},'データはこの端末のブラウザ内に保存されます。ブラウザのデータ消去や端末の故障で失われることがあるため、定期的にバックアップ（設定→バックアップ・復元）をおすすめします。'),
       h('p',{class:'ft'},h('a',{href:OFUSE_URL,target:'_blank',rel:'noopener'},'改善のアイディア・応援はこちら'))]}
@@ -281,7 +282,7 @@ async function restore(file,st){
 function render(){
   const c=cur(),r=V[c.v]();
   const sh=$('#sh');sh.replaceChildren(...[].concat(r.head).flat(3).map(x=>x.nodeType?x:document.createTextNode(x)));
-  $('#x').style.visibility=S.stack.length>1?'visible':'hidden';
+  const sub=S.stack.length>1;$('#x').style.display=sub?'':'none';const vr=$('#ver');vr.textContent='Ver.'+VER;vr.style.display=sub?'none':'';
   const keep=c.v==='main'&&document.activeElement&&document.activeElement.type==='search';
   $('#body').replaceChildren(...[].concat(r.node).flat(3));
   if(keep){const q=$('#sh input');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
