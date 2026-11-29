@@ -21,7 +21,8 @@ html,body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font-
 .tb span{display:flex;align-items:center;gap:6px}
 .tb i{width:14px;height:14px;background:#1fb5a5;border:2px solid #fff;display:inline-block}
 .x{width:32px;height:32px;padding:0;font-weight:700}
-.sh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--face);border-bottom:2px solid var(--lo);font-weight:700;min-height:52px}
+.sh .in{flex:1;min-width:0;font-weight:400}
+.sh{gap:8px;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--face);border-bottom:2px solid var(--lo);font-weight:700;min-height:52px}
 #body{padding:10px;flex:1}
 .bt,.in{font:inherit;color:var(--ink)}
 .bt{background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);min-height:44px;padding:4px 12px;cursor:pointer;text-align:center}
@@ -72,8 +73,8 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </script>
 <script>
 'use strict';
-const VER='1.0.3';
-const LOG=[['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const VER='1.0.4';
+const LOG=[['1.0.4','検索欄をバージョン表示と設定ボタンの間に移動'],['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
 const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
 const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
 const $=s=>document.querySelector(s);
@@ -132,8 +133,8 @@ V.main=()=>{
   const box=h('div');
   const draw=()=>{S.q=q.value;box.replaceChildren(...list())};
   q.addEventListener('input',draw);draw();
-  return{head:[h('span',{},'Ver.'+VER),h('button',{class:'bt s',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
-    node:[q,box,
+  return{head:[h('span',{style:'flex:none'},'Ver.'+VER),q,h('button',{class:'bt s',style:'flex:none',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
+    node:[box,
       h('div',{class:'br'},h('button',{class:'bt pri',onclick:()=>go('form')},'＋ 新規登録'),h('button',{class:'bt',onclick:()=>go('cats')},'カテゴリー管理')),
       h('p',{class:'note'},'データはこの端末のブラウザ内に保存されます。ブラウザのデータ消去や端末の故障で失われることがあるため、定期的にバックアップ（設定→バックアップ・復元）をおすすめします。'),
       h('p',{class:'ft'},h('a',{href:OFUSE_URL,target:'_blank',rel:'noopener'},'改善のアイディア・応援はこちら'))]}
@@ -284,7 +285,7 @@ function render(){
   $('#x').style.visibility=S.stack.length>1?'visible':'hidden';
   const keep=c.v==='main'&&document.activeElement&&document.activeElement.type==='search';
   $('#body').replaceChildren(...[].concat(r.node).flat(3));
-  if(keep){const q=$('#body input');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  if(keep){const q=$('#sh input');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   else window.scrollTo(0,0);
 }
 (async()=>{
