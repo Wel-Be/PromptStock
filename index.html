@@ -33,7 +33,11 @@ a{color:var(--link)}
 :focus-visible{outline:3px solid #f5b400;outline-offset:1px}
 .gh{width:100%;text-align:left;font-weight:700;background:none;border:0;padding:8px 2px;margin-top:6px;font-size:16px;min-height:44px;cursor:pointer}
 .row{display:flex;gap:4px;margin:0 0 4px 14px}
-.row .t{flex:1;text-align:left;overflow-wrap:anywhere;background:#fff}
+.row .t{flex:1;text-align:left;overflow-wrap:anywhere;background:#fff;display:flex;align-items:center;gap:10px}
+.ci,.ck{flex:none;width:22px;height:22px;position:relative;text-align:center;line-height:22px;font-weight:700;color:#0a7a2a}
+.ci::before,.ci::after{content:"";position:absolute;width:12px;height:14px;border:2px solid var(--ink);background:#fff}
+.ci::before{left:1px;top:1px}.ci::after{left:8px;top:6px;background:#dfe6ff}
+.row .t.done{background:#d6f5d6;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 .lbl{display:block;font-weight:700;margin:12px 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{border:2px solid var(--tb);background:#dfe6ff;border-radius:16px;padding:2px 10px;min-height:32px;font:inherit;font-size:14px;cursor:pointer}
@@ -68,8 +72,8 @@ ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h
 </script>
 <script>
 'use strict';
-const VER='1.0.2';
-const LOG=[['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const VER='1.0.3';
+const LOG=[['1.0.3','タイトルにコピーアイコンを追加。コピー成功時はボタンが緑に変わり✔を表示'],['1.0.2','「詳細」ボタンを廃止し、「編集」に統合'],['1.0.1','詳細画面の表示不具合を修正'],['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
 const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
 const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
 const $=s=>document.querySelector(s);
@@ -100,12 +104,19 @@ async function copy(p){
   try{
     if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(p.body);
     else{const ta=h('textarea',{style:'position:fixed;opacity:0'},p.body);document.body.append(ta);ta.select();const r=document.execCommand('copy');ta.remove();if(!r)throw new Error('この環境ではコピー機能を利用できません（HTTPSで開いてください）')}
-    toast('コピーしました');
+    toast('コピーしました');return true;
   }catch(e){
     const ta=h('textarea',{class:'in',rows:7,readonly:true},p.body);ta.addEventListener('focus',()=>ta.select());
-    await dlg('コピーできませんでした',{sub:'理由: '+((e&&e.message)||e)+'。下の本文を選択して、手動でコピーしてください。',pre:ta,btns:[['閉じる',0]]});
+    await dlg('コピーできませんでした',{sub:'理由: '+((e&&e.message)||e)+'。下の本文を選択して、手動でコピーしてください。',pre:ta,btns:[['閉じる',0]]});return false;
   }
 }
+function titleBtn(p){
+  const ic=h('span',{class:'ci','aria-hidden':'true'});
+  const b=h('button',{class:'bt t','aria-label':p.title+'をコピー'},ic,h('span',{},p.title));
+  b.addEventListener('click',async()=>{
+    if(await copy(p)){clearTimeout(b._t);b.classList.add('done');ic.className='ck';ic.textContent='✔';
+      b._t=setTimeout(()=>{b.classList.remove('done');ic.className='ci';ic.textContent=''},1400)}});
+  return b}
 
 /* ---- navigation ---- */
 const cur=()=>S.stack[S.stack.length-1];
@@ -136,7 +147,7 @@ function list(){
     const open=k||!S.collapsed[id];
     out.push(h('button',{class:'gh','aria-expanded':String(!!open),onclick:()=>{S.collapsed[id]=!S.collapsed[id];render()}},(open?'▼ ':'▶ ')+name));
     if(open)ps.forEach(p=>out.push(h('div',{class:'row'},
-      h('button',{class:'bt t',onclick:()=>copy(p)},p.title),
+      titleBtn(p),
       h('button',{class:'bt s',onclick:()=>go('form',p.id),'aria-label':p.title+'を編集'},'編集'),
       h('button',{class:'bt s dn',onclick:()=>delPrompt(p),'aria-label':p.title+'を削除'},'削除'))));
   }
