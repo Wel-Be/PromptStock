@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PromptStock</title>
+<meta name="theme-color" content="#0a0a8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PromptStock">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--desk:#1d4ea0;--face:#c8c8c8;--hi:#fff;--lo:#555;--tb:#0a0a8c;--ink:#111;--link:#0a0aa8;--bad:#a00000}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;font-size:16px;line-height:1.5}
+.win{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:3px 3px 0 #0006;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0)}
+@media(min-width:560px){.win{margin:16px auto;min-height:calc(100vh - 32px)}}
+.tb{background:var(--tb);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top,0))}
+.tb span{display:flex;align-items:center;gap:6px}
+.tb i{width:14px;height:14px;background:#1fb5a5;border:2px solid #fff;display:inline-block}
+.x{width:32px;height:32px;padding:0;font-weight:700}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--face);border-bottom:2px solid var(--lo);font-weight:700;min-height:52px}
+#body{padding:10px;flex:1}
+.bt,.in{font:inherit;color:var(--ink)}
+.bt{background:var(--face);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);min-height:44px;padding:4px 12px;cursor:pointer;text-align:center}
+.bt:active{border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.bt.pri{color:var(--link);font-weight:700}.bt.dn{color:var(--bad)}.bt.s{min-width:44px;padding:4px 6px;font-size:14px}
+.in{width:100%;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:8px;min-height:44px;border-radius:0}
+textarea.in{resize:vertical}
+a{color:var(--link)}
+:focus-visible{outline:3px solid #f5b400;outline-offset:1px}
+.gh{width:100%;text-align:left;font-weight:700;background:none;border:0;padding:8px 2px;margin-top:6px;font-size:16px;min-height:44px;cursor:pointer}
+.row{display:flex;gap:4px;margin:0 0 4px 14px}
+.row .t{flex:1;text-align:left;overflow-wrap:anywhere;background:#fff}
+.lbl{display:block;font-weight:700;margin:12px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid var(--tb);background:#dfe6ff;border-radius:16px;padding:2px 10px;min-height:32px;font:inherit;font-size:14px;cursor:pointer}
+.pool .chip{background:#fff;border-color:var(--lo)}
+.note{font-size:14px;margin:8px 0;color:#222}.err{color:var(--bad);font-weight:700;margin:8px 0}
+.br{display:flex;gap:8px;margin-top:12px}.br .bt{flex:1}
+.list{border:2px solid var(--lo);background:#fff;margin:8px 0}
+.li{display:flex;gap:4px;align-items:center;padding:4px 4px 4px 10px;border-bottom:1px solid #aaa}
+.li:last-child{border:0}.li b{flex:1;font-weight:400;overflow-wrap:anywhere}
+.menu .bt{display:flex;justify-content:space-between;width:100%;margin:0 0 8px;text-align:left}
+ol{padding-left:1.5em;margin:6px 0 12px}h3{margin:14px 0 4px;color:var(--link)}h3.k::before{content:"■ "}
+.dd{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:2px solid var(--lo);padding:8px;max-height:45vh;overflow:auto}
+.ov{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov .win.dl{min-height:0;margin:0;padding:14px;width:100%;max-width:420px;max-height:92vh;overflow:auto}
+.msg{font-weight:700;margin:0 0 6px;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:#222;color:#fff;padding:6px 16px;border-radius:16px;font-size:14px;z-index:10}
+#toast[hidden]{display:none}
+.ft{text-align:center;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="win" id="app">
+  <div class="tb"><span><i></i>PromptStock</span><button class="bt x" id="x" aria-label="戻る">✕</button></div>
+  <div class="sh" id="sh"></div>
+  <div id="body"></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<script
+  data-goatcounter="https://wel-be.goatcounter.com/count"
+  async
+  src="//gc.zgo.at/count.js">
+</script>
+<script>
+'use strict';
+const VER='1.0.0';
+const LOG=[['1.0.0','初回リリース（プロンプトの保存・検索・コピー、カテゴリー管理、バックアップ・復元）']];
+const OFUSE_URL='https://ofuse.me/'; // TODO: OFUSEのURLに差し替え
+const DEFAULT_CATS=['仕事','日常生活','文章作成','学習','その他'];
+const $=s=>document.querySelector(s);
+const S={cats:[],prompts:[],q:'',collapsed:{},stack:[{v:'main'}]};
+let db;
+
+function h(t,a={},...c){const e=document.createElement(t);for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}c.flat(2).forEach(x=>e.append(x&&x.nodeType?x:document.createTextNode(x==null||x===false?'':x)));return e}
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const dbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('promptstock',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('prompts',{keyPath:'id'});d.createObjectStore('categories',{keyPath:'id'});d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const T=(names,fn)=>new Promise((res,rej)=>{const t=db.transaction(names,'readwrite');const st={};names.forEach(n=>st[n]=t.objectStore(n));try{fn(st)}catch(e){try{t.abort()}catch(_){}return rej(e)}t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error||new Error('保存に失敗しました'))});
+const all=s=>new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function load(){S.cats=(await all('categories')).sort((a,b)=>a.o-b.o);S.prompts=(await all('prompts')).sort((a,b)=>a.created-b.created)}
+
+const cid=p=>S.cats.some(c=>c.id===p.cat)?p.cat:'';
+const catName=id=>(S.cats.find(c=>c.id===id)||{}).name||'未分類';
+const allTags=()=>[...new Set(S.prompts.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'ja'));
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2000)}
+function dlg(msg,{input,btns=[['OK',1]],pre,sub}={}){return new Promise(res=>{
+  const inp=input!=null?h('input',{class:'in',value:input,'aria-label':msg}):null;
+  const ov=h('div',{class:'ov',role:'dialog','aria-modal':'true'});
+  const done=v=>{ov.remove();res({v,t:inp?inp.value:''})};
+  ov.append(h('div',{class:'win dl'},h('p',{class:'msg'},msg),sub?h('p',{class:'note'},sub):'',pre||'',inp||'',h('div',{class:'br'},btns.map(([l,v,c])=>h('button',{class:'bt '+(c||''),onclick:()=>done(v)},l)))));
+  document.body.append(ov);(inp||ov.querySelector('button')).focus()})}
+const ok=async(m,label='削除',sub)=>(await dlg(m,{sub,btns:[[label,1,'dn'],['キャンセル',0]]})).v===1;
+
+async function copy(p){
+  try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(p.body);
+    else{const ta=h('textarea',{style:'position:fixed;opacity:0'},p.body);document.body.append(ta);ta.select();const r=document.execCommand('copy');ta.remove();if(!r)throw new Error('この環境ではコピー機能を利用できません（HTTPSで開いてください）')}
+    toast('コピーしました');
+  }catch(e){
+    const ta=h('textarea',{class:'in',rows:7,readonly:true},p.body);ta.addEventListener('focus',()=>ta.select());
+    await dlg('コピーできませんでした',{sub:'理由: '+((e&&e.message)||e)+'。下の本文を選択して、手動でコピーしてください。',pre:ta,btns:[['閉じる',0]]});
+  }
+}
+
+/* ---- navigation ---- */
+const cur=()=>S.stack[S.stack.length-1];
+function go(v,p){S.stack.push({v,p});history.pushState(null,'');render()}
+function back(){if(S.stack.length>1)history.back()}
+window.addEventListener('popstate',()=>{if(S.stack.length>1){S.stack.pop();render()}});
+$('#x').addEventListener('click',back);
+
+/* ---- views ---- */
+const V={};
+V.main=()=>{
+  const q=h('input',{type:'search',class:'in',placeholder:'🔍 プロンプトを検索','aria-label':'プロンプトを検索',value:S.q});
+  const box=h('div');
+  const draw=()=>{S.q=q.value;box.replaceChildren(...list())};
+  q.addEventListener('input',draw);draw();
+  return{head:[h('span',{},'Ver.'+VER),h('button',{class:'bt s',onclick:()=>go('settings'),'aria-label':'設定'},'⚙')],
+    node:[q,box,
+      h('div',{class:'br'},h('button',{class:'bt pri',onclick:()=>go('form')},'＋ 新規登録'),h('button',{class:'bt',onclick:()=>go('cats')},'カテゴリー管理')),
+      h('p',{class:'note'},'データはこの端末のブラウザ内に保存されます。ブラウザのデータ消去や端末の故障で失われることがあるため、定期的にバックアップ（設定→バックアップ・復元）をおすすめします。'),
+      h('p',{class:'ft'},h('a',{href:OFUSE_URL,target:'_blank',rel:'noopener'},'改善のアイディア・応援はこちら'))]}
+};
+function list(){
+  const k=S.q.trim().toLowerCase();
+  const hit=p=>!k||[p.title,p.body,catName(cid(p)),...p.tags].some(x=>String(x).toLowerCase().includes(k));
+  const out=[];
+  for(const [id,name] of [...S.cats.map(c=>[c.id,c.name]),['','未分類']]){
+    const ps=S.prompts.filter(p=>cid(p)===id&&hit(p));if(!ps.length)continue;
+    const open=k||!S.collapsed[id];
+    out.push(h('button',{class:'gh','aria-expanded':String(!!open),onclick:()=>{S.collapsed[id]=!S.collapsed[id];render()}},(open?'▼ ':'▶ ')+name));
+    if(open)ps.forEach(p=>out.push(h('div',{class:'row'},
+      h('button',{class:'bt t',onclick:()=>copy(p)},p.title),
+      h('button',{class:'bt s',onclick:()=>go('detail',p.id),'aria-label':p.title+'の詳細'},'詳細'),
+      h('button',{class:'bt s',onclick:()=>go('form',p.id),'aria-label':p.title+'を編集'},'編集'),
+      h('button',{class:'bt s dn',onclick:()=>delPrompt(p),'aria-label':p.title+'を削除'},'削除'))));
+  }
+  if(!out.length)out.push(h('p',{class:'note'},S.prompts.length?'該当するプロンプトはありません':'まだプロンプトがありません。「＋ 新規登録」から追加できます。'));
+  return out;
+}
+async function delPrompt(p){
+  if(!await ok('「'+p.title+'」を削除しますか？','削除','この操作は元に戻せません。'))return;
+  await T(['prompts'],s=>s.prompts.delete(p.id));await load();
+  if(cur().v==='detail')history.back();else render();
+}
+V.form=()=>{
+  const id=cur().p,ex=id&&S.prompts.find(p=>p.id===id);let tags=[...(ex?ex.tags:[])];
+  const ti=h('input',{class:'in',maxlength:200,value:ex?ex.title:'',id:'f-t'});
+  const curC=ex?cid(ex):(S.cats[0]?S.cats[0].id:'');
+  const opts=[...S.cats];if(!S.cats.length||curC==='')opts.push({id:'',name:'未分類'});
+  const sel=h('select',{class:'in',id:'f-c'},opts.map(c=>h('option',{value:c.id,selected:c.id===curC},c.name)));
+  const ta=h('textarea',{class:'in',rows:9,id:'f-b'},ex?ex.body:'');
+  const tin=h('input',{class:'in',placeholder:'新しいタグ',maxlength:50,id:'f-g','aria-label':'新しいタグ'});
+  const chips=h('div',{class:'chips'}),pool=h('div',{class:'chips pool'}),err=h('p',{class:'err',role:'alert'});
+  const addTag=t=>{t=t.trim();if(t&&!tags.includes(t))tags.push(t);tin.value='';drawT()};
+  function drawT(){
+    chips.replaceChildren(...tags.map(t=>h('button',{class:'chip',type:'button','aria-label':t+'を外す',onclick:()=>{tags=tags.filter(x=>x!==t);drawT()}},t+' ✕')));
+    const rest=allTags().filter(t=>!tags.includes(t));
+    pool.replaceChildren(...rest.map(t=>h('button',{class:'chip',type:'button',onclick:()=>addTag(t)},'＋'+t)));
+    pool.hidden=!rest.length;ptl.hidden=!rest.length}
+  const ptl=h('span',{class:'note'},'過去のタグから選択');
+  tin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTag(tin.value)}});
+  drawT();
+  const save=async()=>{
+    if(tin.value.trim())addTag(tin.value);
+    const title=ti.value.trim(),body=ta.value;
+    if(!title||!body.trim()||!sel.value&&S.cats.length&&!opts.some(o=>o.id===''))return void(err.textContent='タイトル・本文・カテゴリーは必須です。');
+    const now=Date.now();
+    const p=ex?{...ex,title,body,cat:sel.value,tags,updated:now}:{id:uid(),title,body,cat:sel.value,tags,created:now,updated:now};
+    try{await T(['prompts'],s=>s.prompts.put(p));await load();history.back();toast('保存しました')}catch(e){err.textContent='保存できませんでした: '+e.message}
+  };
+  return{head:ex?'編集':'新規登録',node:[
+    h('label',{class:'lbl',for:'f-t'},'タイトル *'),ti,
+    h('label',{class:'lbl',for:'f-c'},'カテゴリー *'),sel,
+    h('span',{class:'lbl'},'タグ（複数可）'),chips,
+    h('div',{class:'br',style:'margin-top:0'},tin,h('button',{class:'bt',type:'button',style:'flex:0 0 auto',onclick:()=>addTag(tin.value)},'＋追加')),
+    ptl,pool,
+    h('label',{class:'lbl',for:'f-b'},'本文 *'),ta,err,
+    h('div',{class:'br'},h('button',{class:'bt pri',onclick:save},'登録'),h('button',{class:'bt',onclick:back},'キャンセル'))]}
+};
+V.detail=()=>{
+  const p=S.prompts.find(x=>x.id===cur().p);if(!p){return{head:'詳細',node:h('p',{class:'note'},'プロンプトが見つかりません。')}}
+  const f=(l,v)=>[h('span',{class:'lbl'},l),v];
+  return{head:'プロンプトの詳細',node:[
+    f('タイトル',h('div',{class:'dd'},p.title)),f('カテゴリー',h('div',{},catName(cid(p)))),
+    f('タグ',h('div',{},p.tags.length?p.tags.join(', '):'（なし）')),f('本文',h('div',{class:'dd'},p.body)),
+    h('div',{class:'br'},h('button',{class:'bt pri',onclick:()=>copy(p)},'コピー'),h('button',{class:'bt',onclick:()=>go('form',p.id)},'編集'),h('button',{class:'bt dn',onclick:()=>delPrompt(p)},'削除'))]}
+};
+V.cats=()=>{
+  const box=h('div',{class:'list'});
+  const dup=(n,id)=>S.cats.some(c=>c.name===n&&c.id!==id);
+  const nameDlg=async(title,val,id)=>{
+    for(;;){const r=await dlg(title,{input:val,btns:[['保存',1,'pri'],['キャンセル',0]]});if(r.v!==1)return null;
+      const n=r.t.trim();if(!n)continue;if(dup(n,id)){val=n;title='同じ名前のカテゴリーがあります';continue}return n}};
+  const draw=()=>{box.replaceChildren(...(S.cats.length?S.cats.map(c=>h('div',{class:'li'},h('b',{},c.name),
+    h('button',{class:'bt s',onclick:async()=>{const n=await nameDlg('カテゴリー名を編集',c.name,c.id);if(n){await T(['categories'],s=>s.categories.put({...c,name:n}));await load();render()}}},'編集'),
+    h('button',{class:'bt s dn',onclick:async()=>{const n=S.prompts.filter(p=>cid(p)===c.id).length;
+      if(!await ok('カテゴリー「'+c.name+'」を削除しますか？','削除',n?'該当する'+n+'件のプロンプトは削除されず、「未分類」に移動します。':'このカテゴリーにプロンプトはありません。'))return;
+      await T(['categories','prompts'],s=>{s.categories.delete(c.id);S.prompts.filter(p=>p.cat===c.id).forEach(p=>s.prompts.put({...p,cat:''}))});await load();render()}},'削除'))):[h('div',{class:'li'},'カテゴリーがありません')]))};
+  draw();
+  return{head:'カテゴリー管理',node:[h('p',{class:'note'},'カテゴリーを追加・編集・削除できます。'),box,
+    h('button',{class:'bt',style:'width:100%',onclick:async()=>{const n=await nameDlg('カテゴリー名を入力','');if(n){const o=S.cats.reduce((m,c)=>Math.max(m,c.o),0)+1;await T(['categories'],s=>s.categories.put({id:uid(),name:n,o}));await load();render()}}},'＋ カテゴリーを追加')]}
+};
+V.settings=()=>{
+  const item=(l,v)=>h('button',{class:'bt',onclick:()=>go(v)},h('span',{},l),'›');
+  return{head:'設定',node:[h('div',{class:'menu'},item('アプリの使い方','howto'),item('アプリのインストール方法','install'),item('バックアップ・復元','backup'),item('カテゴリー管理','cats'),item('プライバシーポリシー','privacy'),item('バージョン情報','ver'),
+    h('a',{class:'bt',style:'display:flex;justify-content:space-between;text-decoration:none;color:var(--link)',href:OFUSE_URL,target:'_blank',rel:'noopener'},h('span',{},'改善のアイディア・応援はこちら'),'›')),
+    h('p',{class:'ft'},'Ver.'+VER)]}
+};
+V.howto=()=>({head:'アプリの使い方',node:[
+  h('h3',{class:'k'},'登録する'),h('p',{},'メイン画面の「＋ 新規登録」から、タイトル・本文・カテゴリーを入力して登録します。タグは任意です。'),
+  h('h3',{class:'k'},'コピーする'),h('p',{},'メイン画面でプロンプトのタイトルをタップすると、本文がコピーされます。そのままAIサービスに貼り付けてください。'),
+  h('h3',{class:'k'},'探す'),h('p',{},'検索欄にタイトル・本文・カテゴリー・タグの一部を入力すると絞り込めます。'),
+  h('h3',{class:'k'},'整える'),h('p',{},'「詳細」で内容の確認、「編集」で変更、「削除」で削除ができます。カテゴリーは「カテゴリー管理」で変更できます。'),
+  h('h3',{class:'k'},'バックアップ'),h('p',{},'設定の「バックアップ・復元」でJSONファイルに保存できます。機種変更やデータ消去に備えて定期的に保存してください。')]});
+V.install=()=>({head:'アプリのインストール方法',node:[
+  h('h3',{},'iPhone（Safari）'),h('ol',{},['SafariでPromptStockを開く。','画面下部の「共有」ボタンをタップ。','「ホーム画面に追加」をタップ。','右上の「追加」をタップ。'].map(t=>h('li',{},t))),
+  h('h3',{},'Android（Chrome）'),h('ol',{},['ChromeでPromptStockを開く。','右上の「︙」をタップ。','「ホーム画面に追加」をタップ。','「インストール」または「追加」をタップ。'].map(t=>h('li',{},t))),
+  h('p',{class:'note'},'※ブラウザやOSのバージョンによって表示される文言が異なる場合があります。')]});
+V.privacy=()=>({head:'プライバシーポリシー',node:[
+  h('h3',{class:'k'},'データの取り扱い'),
+  h('p',{},'PromptStockでは、登録したプロンプトのタイトル・本文・カテゴリー・タグなどの情報を、利用者のブラウザ内に保存します。これらの情報は外部サーバーに送信されません。'),
+  h('p',{},'また、AIサービスへのプロンプト送信は本アプリでは行いません。コピーした文章をAIサービスに貼り付ける場合は、各サービスのプライバシーポリシーをご確認ください。'),
+  h('h3',{class:'k'},'アクセス解析'),
+  h('p',{},'本アプリでは利用状況を把握し、改善に役立てるため、GoatCounterを利用してアクセス数を解析します。プロンプトの登録内容や本文、検索語などは解析対象として送信しません。'),
+  h('p',{},'解析サービス：',h('a',{href:'https://www.goatcounter.com/',target:'_blank',rel:'noopener'},'GoatCounter'))]});
+V.ver=()=>({head:'バージョン情報',node:[h('p',{class:'msg'},'PromptStock Ver.'+VER),h('p',{class:'note'},'Wel (Be)'),h('h3',{},'更新履歴'),h('ul',{},LOG.map(([v,t])=>h('li',{},'Ver.'+v+'：'+t)))]});
+V.backup=()=>{
+  const st=h('p',{class:'note',role:'status'});
+  const fi=h('input',{type:'file',accept:'application/json,.json',hidden:true});
+  fi.addEventListener('change',()=>{const f=fi.files[0];fi.value='';if(f)restore(f,st)});
+  return{head:'バックアップ・復元',node:[
+    h('p',{class:'note'},'プロンプト・カテゴリー・タグをJSONファイルに保存、または保存したファイルから復元できます。ブラウザのデータを消去すると登録内容は失われます。'),
+    h('button',{class:'bt pri',style:'width:100%;margin-bottom:8px',onclick:()=>{
+      const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+      const blob=new Blob([JSON.stringify({app:'PromptStock',format:1,version:VER,exported:d.toISOString(),categories:S.cats,prompts:S.prompts},null,2)],{type:'application/json'});
+      const a=h('a',{href:URL.createObjectURL(blob),download:'promptstock-backup-'+ds+'.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      st.textContent='バックアップを保存しました（プロンプト'+S.prompts.length+'件）。'}},'バックアップを保存'),
+    h('button',{class:'bt',style:'width:100%',onclick:()=>fi.click()},'ファイルから復元'),fi,st]}
+};
+function parseBackup(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){throw new Error('JSONとして読み込めませんでした')}
+  if(!o||o.app!=='PromptStock'||!Array.isArray(o.prompts)||!Array.isArray(o.categories))throw new Error('PromptStockのバックアップファイルではありません');
+  const str=x=>typeof x==='string';
+  const cats=o.categories.map((c,i)=>{if(!c||!str(c.id)||!str(c.name)||!c.id)throw new Error('カテゴリーの形式が正しくありません');return{id:c.id,name:c.name,o:Number(c.o)||i}});
+  const ps=o.prompts.map(p=>{if(!p||!str(p.id)||!p.id||!str(p.title)||!str(p.body))throw new Error('プロンプトの形式が正しくありません');
+    return{id:p.id,title:p.title,body:p.body,cat:str(p.cat)?p.cat:'',tags:Array.isArray(p.tags)?p.tags.filter(str):[],created:Number(p.created)||Date.now(),updated:Number(p.updated)||Date.now()}});
+  return{cats,ps};
+}
+async function restore(file,st){
+  st.textContent='';let b;
+  try{b=parseBackup(await file.text())}catch(e){st.className='err';st.textContent='復元できません: '+e.message+'。現在のデータは変更していません。';return}
+  st.className='note';
+  const r=await dlg('バックアップから復元',{sub:'ファイル内容: プロンプト'+b.ps.length+'件・カテゴリー'+b.cats.length+'件。「置き換え」は現在のデータをすべて削除します。',btns:[['置き換え',1,'dn'],['追加',2,'pri'],['キャンセル',0]]});
+  if(!r.v)return;
+  try{
+    if(r.v===1){
+      if(!await ok('現在のデータをすべて削除して置き換えますか？','置き換える','この操作は元に戻せません。'))return;
+      await T(['prompts','categories'],s=>{s.prompts.clear();s.categories.clear();b.cats.forEach(c=>s.categories.put(c));b.ps.forEach(p=>s.prompts.put(p))});
+      st.textContent='置き換えました（プロンプト'+b.ps.length+'件）。';
+    }else{
+      const map={};let o=S.cats.reduce((m,c)=>Math.max(m,c.o),0);const nc=[];
+      b.cats.forEach(c=>{const same=S.cats.find(x=>x.id===c.id)||S.cats.find(x=>x.name===c.name);if(same)map[c.id]=same.id;else{map[c.id]=c.id;nc.push({...c,o:++o})}});
+      const have=new Set(S.prompts.map(p=>p.id));const np=b.ps.filter(p=>!have.has(p.id)).map(p=>({...p,cat:map[p.cat]||''}));
+      await T(['prompts','categories'],s=>{nc.forEach(c=>s.categories.put(c));np.forEach(p=>s.prompts.put(p))});
+      st.textContent='追加しました（新規'+np.length+'件、重複のため'+(b.ps.length-np.length)+'件はスキップ）。';
+    }
+    await load();
+  }catch(e){st.className='err';st.textContent='復元に失敗しました: '+e.message}
+}
+
+/* ---- render ---- */
+function render(){
+  const c=cur(),r=V[c.v]();
+  const sh=$('#sh');sh.replaceChildren(...[].concat(r.head).map(x=>x.nodeType?x:document.createTextNode(x)));
+  $('#x').style.visibility=S.stack.length>1?'visible':'hidden';
+  const keep=c.v==='main'&&document.activeElement&&document.activeElement.type==='search';
+  $('#body').replaceChildren(...[].concat(r.node));
+  if(keep){const q=$('#body input');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+  else window.scrollTo(0,0);
+}
+(async()=>{
+  try{
+    db=await dbOpen();
+    const meta=await all('meta');
+    if(!meta.some(m=>m.k==='init'))await T(['categories','meta'],s=>{DEFAULT_CATS.forEach((n,i)=>s.categories.put({id:uid(),name:n,o:i}));s.meta.put({k:'init',v:1})});
+    await load();render();
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  }catch(e){$('#body').replaceChildren(h('p',{class:'err'},'データの保存領域を開けませんでした: '+e.message+'。プライベートブラウズ中や、ブラウザの設定で保存が禁止されている場合は利用できません。'))}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
